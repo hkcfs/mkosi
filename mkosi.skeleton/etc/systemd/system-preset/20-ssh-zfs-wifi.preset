@@ -1,0 +1,14 @@
+# SSH server for headless rescue access. Host keys are generated on
+# first boot by sshdgenkeys.service (pulled in via Wants= by sshd).
+# Root password login is enabled in /etc/ssh/sshd_config.d/10-rescue.conf
+enable sshd.service
+
+# OpenZFS: import pools and mount datasets at boot, plus the event daemon.
+enable zfs-import-cache.service
+enable zfs-mount.service
+enable zfs-zed.service
+
+# Wi-Fi: NetworkManager starts and manages iwd itself when the iwd
+# backend is configured (/etc/NetworkManager/conf.d/wifi_backend.conf),
+# so iwd.service must not be enabled as a standalone service.
+disable iwd.service

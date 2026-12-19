@@ -121,6 +121,12 @@ KernelModulesInclude=
   - `btrfs`: Filesystem support for Btrfs.
   - `usb`, `hid`, `input`: Support for USB and input devices.
   - `crypto`, `tpm`: Cryptographic and TPM modules for secure environments. (WINDOWS 11 would love it)
+  - `cfg80211`, `mac80211`, `rfkill`, `net/wireless/`, `drivers/net/wireless/`,
+    `drivers/net/ethernet/`, `drivers/net/usb/`, `drivers/ssb/`, `drivers/bcma/`,
+    `drivers/mmc/`: Wi-Fi (and wired Ethernet) support for SSH/networking over
+    PCIe, USB, and SDIO wireless cards.
+  - `zfs`, `updates/dkms/`: OpenZFS kernel modules built by DKMS during the image
+    build (they land in `updates/dkms/`, not `extra/`).
 
 ```ini
 KernelModulesExclude=.*
@@ -159,6 +165,14 @@ Packages=
     fastfetch
     less
     arch-install-scripts
+    openssh
+    iwd
+    iw
+    wpa_supplicant
+    wireless-regdb
+    linux-headers
+    zfs-dkms
+    zfs-utils
 ```
 
 - **Base**: The minimal Arch Linux base package.
@@ -169,6 +183,21 @@ Packages=
 - **Tools**: Utilities like `neovim` (text editor), `btop` (system monitoring), `fastfetch` (system info), and `less` (file pager).
 - **Filesystem Tools**: `btrfs-progs` for managing Btrfs.
 - **arch-install-scripts**: Scripts for Arch Linux installation.
+- **SSH**: `openssh` — `sshd.service` is enabled (see
+  `mkosi.skeleton/etc/systemd/system-preset/20-ssh-zfs-wifi.preset`), host keys are
+  generated on first boot, and root password login is allowed via
+  `/etc/ssh/sshd_config.d/10-rescue.conf` (password = `RootPassword` in `mkosi.conf`).
+- **Wi-Fi**: `iwd` (NetworkManager backend, see
+  `/etc/NetworkManager/conf.d/wifi_backend.conf`), `iw`, `wpa_supplicant` (fallback),
+  and `wireless-regdb`. Connect with
+  `nmcli device wifi list` / `nmcli device wifi connect <SSID> password <pass>`.
+- **OpenZFS**: `zfs-dkms` + `zfs-utils` from Chaotic-AUR (the DKMS build runs during
+  the mkosi build against `linux-headers`). `zfs-import-cache`, `zfs-mount`, and
+  `zfs-zed` are enabled; use `zpool import` / `zfs list` in the rescue shell.
+  Chaotic-AUR is made available at build time via `SandboxTrees=mkosi.sandbox`
+  (`mkosi.sandbox/etc/pacman.d/chaotic-aur.conf`, build-time `SigLevel = Never`
+  because mkosi's read-only sandbox keyring lacks the Garuda Builder signing key;
+  the in-image `pacman.conf` keeps `Optional TrustAll`).
 
 ## Skeleton Structure
 
